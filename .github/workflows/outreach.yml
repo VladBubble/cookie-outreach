@@ -25,8 +25,7 @@ jobs:
             {"TG_SESSION_1":"${{ secrets.TG_SESSION_1 }}","TG_SESSION_2":"${{ secrets.TG_SESSION_2 }}",
              "TG_SESSION_3":"${{ secrets.TG_SESSION_3 }}","TG_SESSION_4":"${{ secrets.TG_SESSION_4 }}",
              "TG_SESSION_5":"${{ secrets.TG_SESSION_5 }}","TG_SESSION_6":"${{ secrets.TG_SESSION_6 }}",
-             "OUTREACH_KEY":"${{ secrets.OUTREACH_KEY }}"}
-          API_BASE: ${{ vars.API_BASE }}
+             "BUS_KEY":"${{ secrets.BUS_KEY }}","BUS_CHAT":"${{ secrets.BUS_CHAT }}"}
           SEND_ENABLED: ${{ vars.SEND_ENABLED }}
           DAILY_PER_ACCOUNT: ${{ vars.DAILY_PER_ACCOUNT }}
           FORWARD_TO: ${{ vars.FORWARD_TO }}
