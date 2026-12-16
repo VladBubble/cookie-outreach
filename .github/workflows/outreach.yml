@@ -1,0 +1,33 @@
+name: outreach
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+concurrency: { group: outreach, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Расшифровать репозиторий
+        env:
+          REPO_CRYPT_KEY: ${{ secrets.REPO_CRYPT_KEY }}
+        run: |
+          if [ -z "$REPO_CRYPT_KEY" ]; then echo "::error::нет ключа"; exit 1; fi
+          python3 -m venv "$RUNNER_TEMP/rc" && "$RUNNER_TEMP/rc/bin/pip" install -q cryptography==51.0.1 pyzipper==0.4.0
+          "$RUNNER_TEMP/rc/bin/python" scripts/repo_crypt.py unlock
+      - name: Пакеты
+        run: python3 -m pip install -q -r requirements.txt
+      - name: Прогон
+        env:
+          SECRETS_JSON: >-
+            {"TG_SESSION_1":"${{ secrets.TG_SESSION_1 }}","TG_SESSION_2":"${{ secrets.TG_SESSION_2 }}",
+             "TG_SESSION_3":"${{ secrets.TG_SESSION_3 }}","TG_SESSION_4":"${{ secrets.TG_SESSION_4 }}",
+             "TG_SESSION_5":"${{ secrets.TG_SESSION_5 }}","TG_SESSION_6":"${{ secrets.TG_SESSION_6 }}",
+             "OUTREACH_KEY":"${{ secrets.OUTREACH_KEY }}"}
+          API_BASE: ${{ vars.API_BASE }}
+          SEND_ENABLED: ${{ vars.SEND_ENABLED }}
+          DAILY_PER_ACCOUNT: ${{ vars.DAILY_PER_ACCOUNT }}
+          FORWARD_TO: ${{ vars.FORWARD_TO }}
+        run: python3 bot.py > "$RUNNER_TEMP/out.txt" 2>&1 && R=0 || R=$?; echo "код $R"; exit $R
